@@ -8,15 +8,18 @@ export function GerenciarCondominio() {
   const [msg, setMsg] = useState('');
 
   // Estados Blocos
+  const [editBlocoId, setEditBlocoId] = useState(null);
   const [nomeBloco, setNomeBloco] = useState('');
   const [descBloco, setDescBloco] = useState('');
 
   // Estados Unidades
+  const [editUnidadeId, setEditUnidadeId] = useState(null);
   const [blocoUnidade, setBlocoUnidade] = useState('');
   const [numUnidade, setNumUnidade] = useState('');
   const [andarUnidade, setAndarUnidade] = useState('');
 
   // Estados Moradores
+  const [editMoradorId, setEditMoradorId] = useState(null);
   const [unidadeMorador, setUnidadeMorador] = useState('');
   const [nomeMorador, setNomeMorador] = useState('');
   const [telMorador, setTelMorador] = useState('');
@@ -49,49 +52,112 @@ export function GerenciarCondominio() {
     },
   });
 
-  // Mutações de Criação
-  const addBloco = useMutation({
+  // --- MUTAÇÕES BLOCOS ---
+  const salvarBloco = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('blocos').insert([{ nome: nomeBloco, descricao: descBloco }]);
-      if (error) throw error;
+      if (editBlocoId) {
+        const { error } = await supabase
+          .from('blocos')
+          .update({ nome: nomeBloco, descricao: descBloco })
+          .eq('id_bloco', editBlocoId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('blocos')
+          .insert([{ nome: nomeBloco, descricao: descBloco }]);
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['blocos'] });
-      setNomeBloco('');
-      setDescBloco('');
-      setMsg('Bloco cadastrado com sucesso!');
+      cancelarEdicaoBloco();
+      setMsg(editBlocoId ? 'Bloco atualizado com sucesso!' : 'Bloco cadastrado com sucesso!');
     },
   });
 
-  const addUnidade = useMutation({
+  function iniciarEdicaoBloco(bloco) {
+    setEditBlocoId(bloco.id_bloco);
+    setNomeBloco(bloco.nome);
+    setDescBloco(bloco.descricao || '');
+  }
+
+  function cancelarEdicaoBloco() {
+    setEditBlocoId(null);
+    setNomeBloco('');
+    setDescBloco('');
+  }
+
+  // --- MUTAÇÕES UNIDADES ---
+  const salvarUnidade = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('unidades').insert([
-        { id_bloco: blocoUnidade, numero: numUnidade, andar: Number(andarUnidade) },
-      ]);
-      if (error) throw error;
+      const payload = { id_bloco: blocoUnidade, numero: numUnidade, andar: Number(andarUnidade) };
+      if (editUnidadeId) {
+        const { error } = await supabase
+          .from('unidades')
+          .update(payload)
+          .eq('id_unidade', editUnidadeId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('unidades').insert([payload]);
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['unidades'] });
-      setNumUnidade('');
-      setAndarUnidade('');
-      setMsg('Unidade cadastrada com sucesso!');
+      cancelarEdicaoUnidade();
+      setMsg(editUnidadeId ? 'Unidade atualizada com sucesso!' : 'Unidade cadastrada com sucesso!');
     },
   });
 
-  const addMorador = useMutation({
+  function iniciarEdicaoUnidade(unidade) {
+    setEditUnidadeId(unidade.id_unidade);
+    setBlocoUnidade(unidade.id_bloco);
+    setNumUnidade(unidade.numero);
+    setAndarUnidade(unidade.andar);
+  }
+
+  function cancelarEdicaoUnidade() {
+    setEditUnidadeId(null);
+    setBlocoUnidade('');
+    setNumUnidade('');
+    setAndarUnidade('');
+  }
+
+  // --- MUTAÇÕES MORADORES ---
+  const salvarMorador = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('moradores').insert([
-        { id_unidade: unidadeMorador, nome: nomeMorador, telefone: telMorador },
-      ]);
-      if (error) throw error;
+      const payload = { id_unidade: unidadeMorador, nome: nomeMorador, telefone: telMorador };
+      if (editMoradorId) {
+        const { error } = await supabase
+          .from('moradores')
+          .update(payload)
+          .eq('id_morador', editMoradorId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('moradores').insert([payload]);
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['moradores'] });
-      setNomeMorador('');
-      setTelMorador('');
-      setMsg('Morador cadastrado com sucesso!');
+      cancelarEdicaoMorador();
+      setMsg(editMoradorId ? 'Morador atualizado com sucesso!' : 'Morador cadastrado com sucesso!');
     },
   });
+
+  function iniciarEdicaoMorador(morador) {
+    setEditMoradorId(morador.id_morador);
+    setUnidadeMorador(morador.id_unidade || '');
+    setNomeMorador(morador.nome);
+    setTelMorador(morador.telefone || '');
+  }
+
+  function cancelarEdicaoMorador() {
+    setEditMoradorId(null);
+    setUnidadeMorador('');
+    setNomeMorador('');
+    setTelMorador('');
+  }
 
   // Exclusão genérica
   async function handleDelete(tabela, idColuna, idValor, queryKey) {
@@ -113,7 +179,7 @@ export function GerenciarCondominio() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              addBloco.mutate();
+              salvarBloco.mutate();
             }}
             style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1rem 0' }}
           >
@@ -132,7 +198,14 @@ export function GerenciarCondominio() {
               onChange={(e) => setDescBloco(e.target.value)}
               style={{ padding: '0.5rem', flex: 2 }}
             />
-            <button type="submit" className="btn btn-primary">Adicionar Bloco</button>
+            <button type="submit" className="btn btn-primary">
+              {editBlocoId ? 'Salvar Alteração' : 'Adicionar Bloco'}
+            </button>
+            {editBlocoId && (
+              <button type="button" onClick={cancelarEdicaoBloco} className="btn btn-secondary">
+                Cancelar
+              </button>
+            )}
           </form>
 
           <table>
@@ -140,7 +213,7 @@ export function GerenciarCondominio() {
               <tr>
                 <th>Nome</th>
                 <th>Descrição</th>
-                <th>Ação</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -148,7 +221,10 @@ export function GerenciarCondominio() {
                 <tr key={b.id_bloco}>
                   <td><strong>{b.nome}</strong></td>
                   <td>{b.descricao}</td>
-                  <td>
+                  <td style={{ display: 'flex', gap: '0.4rem' }}>
+                    <button onClick={() => iniciarEdicaoBloco(b)} className="btn btn-warning">
+                      Editar
+                    </button>
                     <button
                       onClick={() => handleDelete('blocos', 'id_bloco', b.id_bloco, 'blocos')}
                       className="btn btn-danger"
@@ -168,7 +244,7 @@ export function GerenciarCondominio() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              addUnidade.mutate();
+              salvarUnidade.mutate();
             }}
             style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1rem 0' }}
           >
@@ -199,7 +275,14 @@ export function GerenciarCondominio() {
               onChange={(e) => setAndarUnidade(e.target.value)}
               style={{ padding: '0.5rem', width: '130px' }}
             />
-            <button type="submit" className="btn btn-primary">Adicionar Unidade</button>
+            <button type="submit" className="btn btn-primary">
+              {editUnidadeId ? 'Salvar Alteração' : 'Adicionar Unidade'}
+            </button>
+            {editUnidadeId && (
+              <button type="button" onClick={cancelarEdicaoUnidade} className="btn btn-secondary">
+                Cancelar
+              </button>
+            )}
           </form>
 
           <table>
@@ -208,7 +291,7 @@ export function GerenciarCondominio() {
                 <th>Bloco</th>
                 <th>Número</th>
                 <th>Andar</th>
-                <th>Ação</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -217,7 +300,10 @@ export function GerenciarCondominio() {
                   <td>{u.blocos?.nome}</td>
                   <td><strong>{u.numero}</strong></td>
                   <td>{u.andar}º</td>
-                  <td>
+                  <td style={{ display: 'flex', gap: '0.4rem' }}>
+                    <button onClick={() => iniciarEdicaoUnidade(u)} className="btn btn-warning">
+                      Editar
+                    </button>
                     <button
                       onClick={() => handleDelete('unidades', 'id_unidade', u.id_unidade, 'unidades')}
                       className="btn btn-danger"
@@ -237,7 +323,7 @@ export function GerenciarCondominio() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              addMorador.mutate();
+              salvarMorador.mutate();
             }}
             style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1rem 0' }}
           >
@@ -269,7 +355,14 @@ export function GerenciarCondominio() {
               onChange={(e) => setTelMorador(e.target.value)}
               style={{ padding: '0.5rem', flex: 1 }}
             />
-            <button type="submit" className="btn btn-primary">Adicionar Morador</button>
+            <button type="submit" className="btn btn-primary">
+              {editMoradorId ? 'Salvar Alteração' : 'Adicionar Morador'}
+            </button>
+            {editMoradorId && (
+              <button type="button" onClick={cancelarEdicaoMorador} className="btn btn-secondary">
+                Cancelar
+              </button>
+            )}
           </form>
 
           <table>
@@ -278,7 +371,7 @@ export function GerenciarCondominio() {
                 <th>Nome</th>
                 <th>Unidade</th>
                 <th>Telefone</th>
-                <th>Ação</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -287,7 +380,10 @@ export function GerenciarCondominio() {
                   <td><strong>{m.nome}</strong></td>
                   <td>{m.unidades?.blocos?.nome} - Apto {m.unidades?.numero}</td>
                   <td>{m.telefone || '-'}</td>
-                  <td>
+                  <td style={{ display: 'flex', gap: '0.4rem' }}>
+                    <button onClick={() => iniciarEdicaoMorador(m)} className="btn btn-warning">
+                      Editar
+                    </button>
                     <button
                       onClick={() => handleDelete('moradores', 'id_morador', m.id_morador, 'moradores')}
                       className="btn btn-danger"
