@@ -5,9 +5,10 @@ URL DA APLICAÇÃO PUBLICADA:
 https://sistema-condominio-nine.vercel.app/
 Admin: admin@condominio.com / 654321
 Usuário: morador@condominio.com / 654321
+* Os logins de admin e usuário foram criados exclusivamente para a apresentação.
 
 REPOSITÓRIO GITHUB:
 https://github.com/christianomendesdevops/sistema-condominio
 
 VÍDEO NO YOUTUBE — NÃO LISTADO:
-https://youtu.be/seu-link-do-video
+https://youtu.be/xzIt2XNJD3Q
