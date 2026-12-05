@@ -1,0 +1,13 @@
+ALUNO: Christiano Ferreira Mendes
+PROJETO: Sistema de Gerenciamento de Condomínio e Ocorrências
+
+URL DA APLICAÇÃO PUBLICADA:
+https://sistema-condominio-nine.vercel.app/
+Admin: admin@condominio.com / 654321
+Usuário: morador@condominio.com / 654321
+
+REPOSITÓRIO GITHUB:
+https://github.com/christianomendesdevops/sistema-condominio
+
+VÍDEO NO YOUTUBE — NÃO LISTADO:
+https://youtu.be/seu-link-do-video

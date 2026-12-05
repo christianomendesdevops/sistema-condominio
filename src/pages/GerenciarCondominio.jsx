@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { Navbar } from '../components/NavBar';
+import { Toast } from '../components/Toast';
 
 export function GerenciarCondominio() {
   const queryClient = useQueryClient();
@@ -171,7 +172,8 @@ export function GerenciarCondominio() {
       <Navbar />
       <div className="container">
         <h1 style={{ marginBottom: '1rem' }}>Administração do Condomínio</h1>
-        {msg && <div className="alert alert-success">{msg}</div>}
+        <Toast mensagem={msg} onClose={() => setMsg('')} />
+
 
         {/* 1. BLOCOS */}
         <div className="card">

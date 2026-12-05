@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Navbar } from '../components/NavBar';
+import { Toast } from '../components/Toast';
 
 export function Dashboard() {
   const { user, isAdmin } = useAuth();
@@ -99,11 +100,12 @@ export function Dashboard() {
     <>
       <Navbar />
       <div className="container">
-        {feedback.texto && (
-          <div className={`alert ${feedback.tipo === 'error' ? 'alert-error' : 'alert-success'}`}>
-            {feedback.texto}
-          </div>
-        )}
+        <Toast
+  mensagem={feedback.texto}
+  tipo={feedback.tipo}
+  onClose={() => setFeedback({ tipo: '', texto: '' })}
+/>
+
 
         {/* Formulário de Nova Ocorrência */}
         <div className="card">
